@@ -56,7 +56,8 @@ export default function PortfolioListClient() {
     fetch(`${API_BASE_URL}/api/company-profile`)
       .then((r) => r.json())
       .then((data) => {
-        if (data) setProfile({ companyName: data.companyName, logoUrl: data.logoUrl });
+        const p = Array.isArray(data) ? data[0] : data;
+        if (p) setProfile(p);
       })
       .catch(() => setProfile({}));
 
