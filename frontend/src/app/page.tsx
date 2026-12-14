@@ -18,6 +18,7 @@ import {
   ExternalLink,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Send,
   Building2,
   Lock,
@@ -442,6 +443,7 @@ export default function Home() {
   const [portfolioList, setPortfolioList] = useState<any[]>([]);
   const [articlesList, setArticlesList] = useState<any[]>([]);
   const [productsList, setProductsList] = useState<any[]>([]);
+  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -1623,11 +1625,13 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
             {activeServices.map((srv, idx) => (
               <div
                 key={srv.id || idx}
-                className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-rose-300/80 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+                className={`bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-rose-300/80 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group relative overflow-hidden ${
+                  expandedServiceId === (srv.id || `svc-${idx}`) ? "md:col-span-2" : ""
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
@@ -1648,7 +1652,37 @@ export default function Home() {
                   <h3 className="text-xl font-bold text-slate-900 group-hover:text-rose-800 transition-colors">
                     {srv.title}
                   </h3>
-                  <p className="mt-3 text-slate-600 text-sm leading-relaxed whitespace-pre-line">{srv.desc}</p>
+                  {(() => {
+                    const serviceKey = srv.id || `svc-${idx}`;
+                    const isExpanded = expandedServiceId === serviceKey;
+                    const isLong = (srv.desc || "").length > 160;
+                    return (
+                      <>
+                        <p
+                          className={`mt-3 text-slate-600 text-sm leading-relaxed whitespace-pre-line ${
+                            isLong && !isExpanded ? "line-clamp-3" : ""
+                          }`}
+                        >
+                          {srv.desc}
+                        </p>
+                        {isLong && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedServiceId(isExpanded ? null : serviceKey)
+                            }
+                            aria-expanded={isExpanded}
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-rose-800 hover:text-rose-900 transition-colors"
+                          >
+                            <span>{isExpanded ? (lang === "id" ? "Ringkas" : "Show less") : (lang === "id" ? "Selengkapnya" : "Read more")}</span>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                            />
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
