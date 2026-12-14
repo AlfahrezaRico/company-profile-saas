@@ -97,6 +97,7 @@ const translations = {
     nav: {
       about: "Tentang Kami",
       services: "Produk & Layanan",
+      portfolio: "Portofolio",
       clients: "Mitra & Klien",
       articles: "Artikel & Berita",
       contact: "Kontak",
@@ -256,6 +257,7 @@ const translations = {
     nav: {
       about: "About Us",
       services: "Products & Services",
+      portfolio: "Portfolio",
       clients: "Partners & Clients",
       articles: "Articles & News",
       contact: "Contact",
@@ -1114,6 +1116,7 @@ export default function Home() {
               {[
                 { label: t.nav.about, href: "#about" },
                 { label: t.nav.services, href: "#services" },
+                { label: t.nav.portfolio, href: "/portofolio", isLink: true },
                 { label: t.nav.clients, href: "#clients" },
                 { label: t.nav.articles, href: "/articles", isLink: true },
               ].map((item, idx) =>
@@ -1191,6 +1194,7 @@ export default function Home() {
               {[
                 { label: t.nav.about, href: "#about" },
                 { label: t.nav.services, href: "#services" },
+                { label: t.nav.portfolio, href: "/portofolio", isLink: true },
                 { label: t.nav.clients, href: "#clients" },
                 { label: t.nav.articles, href: "/articles", isLink: true },
               ].map((item, idx) =>
