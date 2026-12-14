@@ -1,5 +1,8 @@
 import { MetadataRoute } from "next";
 import { API_BASE_URL } from "@/config/api";
+import { layananSlugs } from "@/content/layanan-detail";
+
+const REVALIDATE_SECONDS = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.ptalkarimjayaabadi.com";
@@ -25,11 +28,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const layananRoutes: MetadataRoute.Sitemap = layananSlugs().map((slug) => ({
+    url: `${baseUrl}/layanan/${slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
   const portfolioRoutes: MetadataRoute.Sitemap = [];
 
   try {
     const resPortfolio = await fetch(`${API_BASE_URL}/api/portfolio`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: REVALIDATE_SECONDS },
     });
     if (resPortfolio.ok) {
       const projects = await resPortfolio.json();
@@ -52,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const res = await fetch(`${API_BASE_URL}/api/articles?status=PUBLISHED`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: REVALIDATE_SECONDS },
     });
     if (res.ok) {
       const articles = await res.json();
@@ -63,12 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           changeFrequency: "weekly",
           priority: 0.7,
         }));
-        return [...staticRoutes, ...portfolioRoutes, ...articleRoutes];
+        return [...staticRoutes, ...layananRoutes, ...portfolioRoutes, ...articleRoutes];
       }
     }
   } catch {
     // Fallback jika API belum aktif saat build
   }
 
-  return [...staticRoutes, ...portfolioRoutes];
+  return [...staticRoutes, ...layananRoutes, ...portfolioRoutes];
 }

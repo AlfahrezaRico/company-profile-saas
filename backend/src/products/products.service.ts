@@ -15,9 +15,17 @@ export class ProductsService {
     return this.prisma.product.findUnique({ where: { id } });
   }
 
+  private normalizeSlug(value: string) {
+    return value
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
   async create(data: any) {
     const slug =
-      data.slug ||
+      (data.slug && this.normalizeSlug(data.slug)) ||
       data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
     return this.prisma.product.create({
       data: {
@@ -39,6 +47,7 @@ export class ProductsService {
         description: data.description,
         shortDesc: data.shortDesc,
         isFeatured: data.isFeatured,
+        ...(data.slug ? { slug: this.normalizeSlug(data.slug) } : {}),
       },
     });
   }

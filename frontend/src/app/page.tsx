@@ -891,10 +891,11 @@ export default function Home() {
     },
   ];
 
-  const activeServices =
+  const serviceItems =
     productsList.length > 0
       ? productsList.map((p, idx) => ({
           id: p.id,
+          slug: p.slug as string | undefined,
           icon: getServiceIcon(idx, p.name),
           title: p.name,
           desc: p.description || p.shortDesc || "",
@@ -906,6 +907,16 @@ export default function Home() {
           isFeatured: Boolean(p.isFeatured),
         }))
       : defaultServices;
+
+  const activeServices = serviceItems as Array<{
+    id: string;
+    slug?: string;
+    icon: React.ReactNode;
+    title: string;
+    desc: string;
+    tags: string[];
+    isFeatured: boolean;
+  }>;
 
   const defaultArticles = [
     {
@@ -1662,14 +1673,25 @@ export default function Home() {
                       </span>
                     ))}
                   </div>
-                  <a
-                    href="#contact"
-                    onClick={() => setFormData((prev) => ({ ...prev, service: srv.title }))}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-rose-800 bg-rose-50/90 hover:bg-gradient-to-r hover:from-rose-800 hover:to-[#700020] hover:text-white border border-rose-200/80 transition-all shadow-xs group/btn shrink-0"
-                  >
-                    <span>{t.services.consultService}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {srv.slug && (
+                      <Link
+                        href={`/layanan/${srv.slug}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-rose-800 to-[#700020] border border-rose-900/20 hover:from-rose-900 hover:to-[#4d0016] transition-all shadow-xs group/detail"
+                      >
+                        <span>{lang === "id" ? "Lihat detail" : "View details"}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover/detail:translate-x-0.5 transition-transform" />
+                      </Link>
+                    )}
+                    <a
+                      href="#contact"
+                      onClick={() => setFormData((prev) => ({ ...prev, service: srv.title }))}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-rose-800 bg-rose-50/90 hover:bg-gradient-to-r hover:from-rose-800 hover:to-[#700020] hover:text-white border border-rose-200/80 transition-all shadow-xs group/btn"
+                    >
+                      <span>{t.services.consultService}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                    </a>
+                  </div>
                 </div>
               </div>
             ))}
