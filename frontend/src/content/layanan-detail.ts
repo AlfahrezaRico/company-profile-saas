@@ -16,8 +16,6 @@ export type LayananBlock =
 
 export type LayananDetail = {
   slug: string;
-  /** slug record produk di CMS saat ini (dipakai untuk mengambil nama/deskripsi) */
-  cmsSlug: string;
   lead: string;
   glance: LayananGlance[];
   blocks: LayananBlock[];
@@ -33,7 +31,6 @@ export type LayananDetail = {
 export const layananDetail: Record<string, LayananDetail> = {
   "desk-collection": {
     slug: "desk-collection",
-    cmsSlug: "desk-collection",
     lead:
       "Tenaga kerja penagihan piutang, siap ditempatkan. Kami menyalurkan Desk Collection Agent dan Desk Collection Senior yang disaring lebih dulu, bekerja di kantor Anda di bawah pengawasan harian tim Anda, sementara administrasi ketenagakerjaan ditangani kami.",
     glance: [
@@ -167,7 +164,6 @@ export const layananDetail: Record<string, LayananDetail> = {
 
   "manpower-outsourcing": {
     slug: "manpower-outsourcing",
-    cmsSlug: "ai-integration-data-analytics",
     lead:
       "Tenaga kerja siap pakai sesuai kebutuhan perusahaan. Kami menyediakan tenaga kerja sesuai posisi dan kualifikasi yang Anda butuhkan, termasuk penempatan di kantor Anda dengan administrasi ketenagakerjaan dari kami.",
     glance: [
@@ -197,7 +193,6 @@ export const layananDetail: Record<string, LayananDetail> = {
 
   "bpo": {
     slug: "bpo",
-    cmsSlug: "enterprise-web-cloud",
     lead:
       "Serahkan proses bisnis rutin, fokus pada pertumbuhan. Kami mengelola sebagian proses bisnis perusahaan agar berjalan rapi dan efisien, sementara tim Anda mengerjakan hal yang paling penting.",
     glance: [
@@ -224,7 +219,6 @@ export const layananDetail: Record<string, LayananDetail> = {
 
   "konsultasi-it": {
     slug: "konsultasi-it",
-    cmsSlug: "cyber-security-auditing",
     lead:
       "Solusi teknologi yang pas untuk kebutuhan perusahaan Anda. Kami membantu perusahaan memilih dan menerapkan solusi teknologi yang sesuai dengan kebutuhan dan anggaran.",
     glance: [
@@ -252,7 +246,6 @@ export const layananDetail: Record<string, LayananDetail> = {
 
   "digital-business-transformation": {
     slug: "digital-business-transformation",
-    cmsSlug: "digital-business-transformation",
     lead:
       "Digitalisasi proses bisnis dan sistem ERP terpadu. Kami memodernisasi operasional bisnis konvensional menjadi ekosistem digital otomatis yang hemat biaya dan efisien.",
     glance: [
@@ -272,14 +265,13 @@ export function layananSlugs(): string[] {
   return Object.keys(layananDetail);
 }
 
-/** Cari produk CMS untuk satu halaman layanan: cocokkan slug CMS, lalu slug URL, lalu nama. */
+/** Cari record produk CMS untuk satu halaman layanan: cocokkan slug, lalu nama. */
 export function matchProduct<T extends { slug?: string; name?: string }>(
   entry: LayananDetail,
   products: T[],
   fallbackName: string,
 ): T | null {
   return (
-    products.find((p) => p.slug === entry.cmsSlug) ??
     products.find((p) => p.slug === entry.slug) ??
     products.find((p) => (p.name || "").toLowerCase() === fallbackName.toLowerCase()) ??
     null
