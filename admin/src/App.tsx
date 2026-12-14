@@ -31,6 +31,7 @@ import {
   TeamOutlined,
   MailOutlined,
   SlidersOutlined,
+  ProjectOutlined,
 } from "@ant-design/icons";
 
 import { ArticlesPage } from "./pages/articles";
@@ -38,6 +39,7 @@ import { DashboardPage } from "./pages/dashboard";
 import { CompanyProfilePage } from "./pages/company-profile";
 import { ProductsPage } from "./pages/products";
 import { ClientsPage } from "./pages/clients";
+import { PortfolioPage } from "./pages/portfolio";
 import { InquiriesPage } from "./pages/inquiries";
 import { HeroSlidesPage } from "./pages/hero-slides";
 
@@ -110,6 +112,14 @@ function App() {
                     },
                   },
                   {
+                    name: "portfolio",
+                    list: "/portfolio",
+                    meta: {
+                      label: "Portofolio Proyek",
+                      icon: <ProjectOutlined />,
+                    },
+                  },
+                  {
                     name: "inquiries",
                     list: "/inquiries",
                     meta: {
@@ -159,6 +169,7 @@ function App() {
                     <Route path="/hero-slides" element={<HeroSlidesPage />} />
                     <Route path="/products" element={<ProductsPage />} />
                     <Route path="/clients" element={<ClientsPage />} />
+                    <Route path="/portfolio" element={<PortfolioPage />} />
                     <Route path="/inquiries" element={<InquiriesPage />} />
 
                     <Route path="/articles" element={<ArticlesPage />} />

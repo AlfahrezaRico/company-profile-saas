@@ -11,6 +11,7 @@ import { ClientsModule } from './clients/clients.module.js';
 import { InquiriesModule } from './inquiries/inquiries.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { HeroSlidesModule } from './hero-slides/hero-slides.module.js';
+import { PortfolioModule } from './portfolio/portfolio.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { HeroSlidesModule } from './hero-slides/hero-slides.module.js';
     ClientsModule,
     InquiriesModule,
     HeroSlidesModule,
+    PortfolioModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -65,6 +65,26 @@ const UkFlag = () => (
   </svg>
 );
 
+// Inisial untuk sampul cadangan proyek tanpa foto. Diambil dari nama klien
+// atau nama proyek, memecah kata dan huruf kapital di tengah kata, supaya
+// "KasirCepat" menjadi "KC" dan bukan monogram perusahaan.
+function projectInitials(client?: string, title?: string): string {
+  const source = (client || title || "").trim();
+  if (!source) return "PR";
+  const words = source
+    .split(/\s+/)
+    .flatMap((word) => word.split(/(?=[A-Z])/))
+    .map((word) => word.replace(/[^A-Za-z0-9]/g, ""))
+    .filter(Boolean);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
+  return "PR";
+}
+
 const translations = {
   id: {
     announcementBadge: "PENGUMUMAN RESMI",
@@ -110,6 +130,24 @@ const translations = {
       headline: "Solusi untuk Kebutuhan IT, Tenaga Kerja, dan Proses Bisnis Perusahaan Anda",
       subtitle: "Konsultan IT, Penyedia Tenaga Kerja, dan Business Process Outsourcing untuk Perusahaan Anda.",
       consultService: "Konsultasi Solusi",
+    },
+    portfolio: {
+      badge: "PORTOFOLIO PROYEK",
+      headline: "Proyek yang Sudah Kami Kerjakan",
+      subtitle:
+        "Website dan sistem yang kami bangun untuk klien, serta produk digital yang kami kembangkan sendiri.",
+      viewDetail: "Lihat detail",
+      serviceLabel: "Layanan",
+      clientLabel: "Klien",
+      yearLabel: "Tahun",
+      linkLabel: "Tautan",
+      openWebsite: "Buka website",
+      summaryTitle: "Ringkasan Proyek",
+      aboutTitle: "Tentang proyek",
+      galleryTitle: "Foto proyek",
+      otherTitle: "Portofolio lainnya",
+      cta: "Diskusikan Proyek Serupa",
+      backToList: "Kembali ke Portofolio",
     },
     articles: {
       badge: "ARTIKEL & WAWASAN RESMI",
@@ -252,6 +290,24 @@ const translations = {
       subtitle: "IT Consulting, Manpower Provision, and Business Process Outsourcing for Your Company.",
       consultService: "Consult Solution",
     },
+    portfolio: {
+      badge: "PROJECT PORTFOLIO",
+      headline: "Projects We Have Delivered",
+      subtitle:
+        "Websites and systems we built for clients, plus digital products we develop ourselves.",
+      viewDetail: "View detail",
+      serviceLabel: "Service",
+      clientLabel: "Client",
+      yearLabel: "Year",
+      linkLabel: "Link",
+      openWebsite: "Open website",
+      summaryTitle: "Project Summary",
+      aboutTitle: "About the project",
+      galleryTitle: "Project photos",
+      otherTitle: "Other projects",
+      cta: "Discuss a Similar Project",
+      backToList: "Back to Portfolio",
+    },
     articles: {
       badge: "OFFICIAL ARTICLES & INSIGHTS",
       headline: "Latest Perspectives on Digital Innovation",
@@ -381,6 +437,7 @@ export default function Home() {
     message: "",
   });
   const [clientsList, setClientsList] = useState<any[]>([]);
+  const [portfolioList, setPortfolioList] = useState<any[]>([]);
   const [articlesList, setArticlesList] = useState<any[]>([]);
   const [productsList, setProductsList] = useState<any[]>([]);
 
@@ -438,6 +495,16 @@ export default function Home() {
         }
       })
       .catch((err) => console.log("Fallback clients:", err));
+
+    // Fetch portofolio proyek (hanya yang ditampilkan di CMS)
+    fetch(`${API_BASE_URL}/api/portfolio`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setPortfolioList(data);
+        }
+      })
+      .catch((err) => console.log("Fallback portfolio:", err));
 
     // Fetch dynamic articles from PostgreSQL
     fetch(`${API_BASE_URL}/api/articles`)
@@ -1605,6 +1672,92 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* PORTOFOLIO PROYEK */}
+      {portfolioList.length > 0 && (
+        <section id="portofolio" className="py-20 lg:py-28 bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold mb-3 shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-800" />
+                <span>{t.portfolio.badge}</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                {t.portfolio.headline}
+              </h2>
+              <p className="mt-4 text-base sm:text-lg text-slate-600">{t.portfolio.subtitle}</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+              {portfolioList.map((project: any, idx: number) => {
+                const isWide =
+                  portfolioList.length % 3 === 1 && idx === portfolioList.length - 1;
+                const initials = projectInitials(project.client, project.title);
+
+                return (
+                  <Link
+                    key={project.id}
+                    href={`/portofolio/${project.slug}`}
+                    className={`group bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-rose-300/80 hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col ${
+                      isWide ? "sm:col-span-2 lg:col-span-3 lg:flex-row" : ""
+                    }`}
+                  >
+                    <div
+                      className={`relative overflow-hidden aspect-[16/10] ${
+                        isWide ? "lg:aspect-auto lg:w-[46%] lg:min-h-[260px] shrink-0" : ""
+                      }`}
+                    >
+                      {project.coverUrl ? (
+                        <img
+                          src={project.coverUrl}
+                          alt={project.title}
+                          loading="lazy"
+                          className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-rose-950 to-slate-900 flex items-center justify-center">
+                          <span className="text-white/90 text-5xl font-extrabold tracking-widest">
+                            {initials || "AK"}
+                          </span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 to-transparent" />
+                      <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/95 text-rose-900 text-[10.5px] font-extrabold uppercase tracking-wider shadow-xs">
+                        {project.service}
+                      </span>
+                      {project.year && (
+                        <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-slate-950/55 border border-white/25 text-white text-[11px] font-bold">
+                          {project.year}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-5 sm:p-6 flex flex-col flex-1">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-widest text-rose-800">
+                        {project.client}
+                      </span>
+                      <h3 className="mt-2 text-lg font-extrabold text-slate-900 tracking-tight leading-snug group-hover:text-rose-800 transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3">
+                        {project.summary}
+                      </p>
+                      <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-rose-800">
+                          {t.portfolio.viewDetail}
+                        </span>
+                        <span className="w-7 h-7 rounded-full border border-rose-200 bg-rose-50 text-rose-800 flex items-center justify-center group-hover:bg-rose-800 group-hover:text-white group-hover:border-rose-800 transition-all">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CLIENTS & INFINITE SMOOTH MARQUEE CAROUSEL */}
       <section id="clients" className="py-20 bg-white border-b border-slate-200">

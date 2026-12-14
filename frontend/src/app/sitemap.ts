@@ -19,6 +19,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const portfolioRoutes: MetadataRoute.Sitemap = [];
+
+  try {
+    const resPortfolio = await fetch(`${API_BASE_URL}/api/portfolio`, {
+      next: { revalidate: 3600 },
+    });
+    if (resPortfolio.ok) {
+      const projects = await resPortfolio.json();
+      if (Array.isArray(projects)) {
+        for (const project of projects) {
+          if (project && project.slug) {
+            portfolioRoutes.push({
+              url: `${baseUrl}/portofolio/${project.slug}`,
+              lastModified: project.updatedAt ? new Date(project.updatedAt) : new Date(),
+              changeFrequency: "monthly",
+              priority: 0.6,
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    // Abaikan bila endpoint portofolio belum aktif
+  }
+
   try {
     const res = await fetch(`${API_BASE_URL}/api/articles?status=PUBLISHED`, {
       next: { revalidate: 3600 },
@@ -32,12 +57,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           changeFrequency: "weekly",
           priority: 0.7,
         }));
-        return [...staticRoutes, ...articleRoutes];
+        return [...staticRoutes, ...portfolioRoutes, ...articleRoutes];
       }
     }
   } catch {
     // Fallback jika API belum aktif saat build
   }
 
-  return staticRoutes;
+  return [...staticRoutes, ...portfolioRoutes];
 }

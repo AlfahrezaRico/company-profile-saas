@@ -178,3 +178,23 @@ model HeroSlide {
 
   @@map("hero_slides")
 }
+
+model PortfolioProject {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  client      String
+  year        Int?
+  service     String   @default("Konsultasi IT")
+  summary     String   @db.Text
+  body        String?  @db.Text
+  coverUrl    String?
+  galleryUrls String[]
+  linkUrl     String?
+  isVisible   Boolean  @default(true)
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("portfolio_projects")
+}
