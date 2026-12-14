@@ -31,6 +31,36 @@ export class CompanyProfileService {
     return profile;
   }
 
+  /**
+   * Logo dan background hero disimpan di database sebagai data URI base64
+   * (fallback /api/upload saat penyimpanan berkas tidak tersedia). Data URI
+   * tidak bisa dipakai Google untuk logo organisasi maupun og:image, dan
+   * membuat respons profil jadi ratusan kilobyte. Respons publik memakai URL
+   * aset yang bisa di-cache; bytes aslinya dilayani endpoint /logo dan /hero-bg.
+   */
+  toPublicProfile(profile: any, origin: string) {
+    return {
+      ...profile,
+      logoUrl: this.assetUrl(profile.logoUrl, `${origin}/api/company-profile/logo`),
+      heroBgUrl: this.assetUrl(profile.heroBgUrl, `${origin}/api/company-profile/hero-bg`),
+    };
+  }
+
+  private assetUrl(value: string | null | undefined, assetUrl: string) {
+    if (!value) return value ?? null;
+    return value.startsWith('data:') ? assetUrl : value;
+  }
+
+  async readAsset(kind: 'logo' | 'heroBg') {
+    const profile: any = await this.getProfile();
+    const raw: string | null = kind === 'logo' ? profile.logoUrl : profile.heroBgUrl;
+    if (!raw) return null;
+    if (!raw.startsWith('data:')) return { redirect: raw };
+    const match = /^data:([^;,]+);base64,(.+)$/s.exec(raw);
+    if (!match) return null;
+    return { contentType: match[1], buffer: Buffer.from(match[2], 'base64') };
+  }
+
   async updateProfile(data: any) {
     const existing = await this.getProfile();
     return this.prisma.companyProfile.update({

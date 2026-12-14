@@ -38,8 +38,16 @@ function projectInitials(client?: string, title?: string): string {
 
 export default function PortfolioDetailClient({ project }: { project: PortfolioProject }) {
   const [others, setOthers] = useState<PortfolioProject[]>([]);
+  const [profile, setProfile] = useState<{ companyName?: string; logoUrl?: string }>({});
 
   useEffect(() => {
+    fetch(`${API_BASE_URL}/api/company-profile`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data) setProfile({ companyName: data.companyName, logoUrl: data.logoUrl });
+      })
+      .catch(() => setProfile({}));
+
     fetch(`${API_BASE_URL}/api/portfolio`)
       .then((r) => r.json())
       .then((data) => {
@@ -62,13 +70,23 @@ export default function PortfolioDetailClient({ project }: { project: PortfolioP
       {/* HEADER RINGKAS */}
       <header className="border-b border-slate-200 bg-white sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-800 to-rose-950 text-white flex items-center justify-center text-xs font-extrabold">
-              AK
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[13px] font-extrabold text-slate-900">PT AL KARIM JAYA ABADI</span>
-              <span className="block text-[9.5px] font-bold uppercase tracking-widest text-slate-400">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            {profile.logoUrl ? (
+              <img
+                src={profile.logoUrl}
+                alt={profile.companyName || "Logo"}
+                className="h-9 w-auto max-w-[104px] object-contain rounded-lg bg-white border border-slate-200 p-0.5 shrink-0"
+              />
+            ) : (
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-800 to-rose-950 text-white flex items-center justify-center text-xs font-extrabold shrink-0">
+                AK
+              </span>
+            )}
+            <span className="leading-tight min-w-0">
+              <span className="block text-[13px] font-extrabold text-slate-900 truncate">
+                {profile.companyName || "PT AL KARIM JAYA ABADI"}
+              </span>
+              <span className="block text-[9.5px] font-bold uppercase tracking-widest text-slate-400 truncate">
                 Konsultan IT &middot; Manpower &middot; BPO
               </span>
             </span>
