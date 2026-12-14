@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
 import { API_BASE_URL } from "@/config/api";
-import PortfolioDetailClient from "./portfolio-client";
+import PortfolioRoute from "./portfolio-route";
 
 interface PortfolioMeta {
   title: string;
@@ -65,11 +66,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PortfolioDetailPage({ params }: Props) {
+async function PortfolioBody({ params }: Props) {
   const { slug } = await params;
-  const project = await fetchProject(slug);
-  if (!project) {
-    notFound();
-  }
-  return <PortfolioDetailClient project={project} />;
+  return <PortfolioRoute slug={slug} />;
+}
+
+export default function PortfolioDetailPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-white">
+          <div className="max-w-3xl mx-auto px-6 py-24 text-center text-slate-500">Memuat proyek…</div>
+        </main>
+      }
+    >
+      <PortfolioBody params={params} />
+    </Suspense>
+  );
 }
