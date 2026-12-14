@@ -2060,7 +2060,7 @@ export default function Home() {
 
                 <div className="relative z-20 flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider border border-white/25">
-                    {profile.companyName || "Nusantara Tech"}
+                    {profile.companyName || "PT AL Karim Jaya Abadi"}
                   </span>
                   <span className="px-3 py-1 rounded-full bg-rose-950/80 border border-rose-700/60 text-rose-300 text-[10px] font-bold uppercase tracking-wider">
                     {t.articles.provenTrust}
@@ -2373,7 +2373,7 @@ export default function Home() {
           {/* Bottom Bar: Clean Corporate Copyright & Quick Links */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
             <div>
-              &copy; {currentYear} {profile.companyName || "Nusantara Tech"}. {t.footer.allRights}
+              &copy; {currentYear} {profile.companyName || "PT AL Karim Jaya Abadi"}. {t.footer.allRights}
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-500">
               <a href="#about" className="hover:text-slate-300 transition-colors">{t.nav.about}</a>

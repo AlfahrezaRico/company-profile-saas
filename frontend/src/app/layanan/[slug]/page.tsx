@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { API_BASE_URL } from "@/config/api";
 import { getLayananDetail, layananSlugs, matchProduct } from "@/content/layanan-detail";
 
@@ -29,6 +29,27 @@ async function fetchProducts(): Promise<Product[]> {
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
+  }
+}
+
+type CompanyProfile = {
+  companyName?: string;
+  address?: string;
+  email?: string;
+  phone?: string;
+  whatsapp?: string;
+};
+
+async function fetchProfile(): Promise<CompanyProfile | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/company-profile`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? data[0] ?? null : data;
+  } catch {
+    return null;
   }
 }
 
@@ -71,6 +92,7 @@ async function LayananBody({ params }: Props) {
   const detail = getLayananDetail(slug);
   if (!detail) notFound();
   const products = await fetchProducts();
+  const profile = await fetchProfile();
   const product = matchProduct(detail, products, slug);
   const name = product?.name ?? "Layanan";
   const otherServices = layananSlugs()
@@ -358,9 +380,57 @@ async function LayananBody({ params }: Props) {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-xs text-slate-500">
-          <span>&copy; {new Date().getFullYear()} PT Al Karim Jaya Abadi</span>
-          <span>Rukan Graha Kencana Blok A, Jl. Perjuangan No. 88, Kebon Jeruk, Jakarta Barat</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">
+              {profile?.companyName || "PT AL Karim Jaya Abadi"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Konsultan IT, penyedia tenaga kerja, dan Business Process Outsourcing.
+            </p>
+          </div>
+          <div className="space-y-2.5 text-xs text-slate-600">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+              Kantor &amp; Kontak Resmi
+            </p>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-rose-800 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">
+                {profile?.address ||
+                  "Rukan Graha Kencana Blok A, Jl. Perjuangan No. 88, Kebon Jeruk, Jakarta Barat"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-rose-800 shrink-0" />
+              <a
+                href={`mailto:${profile?.email || "ptalkarimjayaabadi@gmail.com"}`}
+                className="hover:text-rose-800 transition-colors"
+              >
+                {profile?.email || "ptalkarimjayaabadi@gmail.com"}
+              </a>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Phone className="w-4 h-4 text-rose-800 shrink-0" />
+              <span>{profile?.phone || "0823-2222-1986"}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                WhatsApp Resmi
+              </span>
+              <a
+                href={`https://wa.me/${(profile?.whatsapp || "+62 823-2222-1986").replace(/\D/g, "")}`}
+                className="text-[11px] font-bold text-rose-800 hover:underline"
+              >
+                {(profile?.whatsapp || "+62 823-2222-1986")}
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-xs text-slate-500">
+            &copy; {new Date().getFullYear()} {profile?.companyName || "PT AL Karim Jaya Abadi"}. Hak Cipta Dilindungi Undang-Undang.
+          </div>
         </div>
       </footer>
     </div>

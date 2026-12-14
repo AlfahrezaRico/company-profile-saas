@@ -583,7 +583,7 @@ function ArticleDetailContent() {
               {t.writtenBy} {article.author?.name || (lang === "en" ? "Enterprise Specialist" : "Tim Ahli Teknologi")}
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-              {t.authorRole} {profile.companyName || "Nusantara Tech"}.
+              {t.authorRole} {profile.companyName || "PT AL Karim Jaya Abadi"}.
             </p>
           </div>
         </div>
@@ -595,7 +595,7 @@ function ArticleDetailContent() {
             {t.ctaHeadline}
           </h3>
           <p className="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-            {t.ctaDesc} {profile.companyName || "Nusantara Tech"}.
+            {t.ctaDesc} {profile.companyName || "PT AL Karim Jaya Abadi"}.
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
             <Link
@@ -724,7 +724,7 @@ function ArticleDetailContent() {
           {/* Bottom Bar: Clean Corporate Copyright & Quick Links */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
             <div>
-              &copy; {currentYear} {profile.companyName || "Nusantara Tech"}. {t.allRights}
+              &copy; {currentYear} {profile.companyName || "PT AL Karim Jaya Abadi"}. {t.allRights}
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-500">
               <Link href="/" className="hover:text-slate-300 transition-colors">{t.home}</Link>

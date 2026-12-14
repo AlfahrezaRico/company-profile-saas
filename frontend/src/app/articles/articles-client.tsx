@@ -557,7 +557,7 @@ export default function ArticlesPage() {
           {/* Bottom Bar: Clean Corporate Copyright & Quick Links */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
             <div>
-              &copy; {currentYear} {profile.companyName || "Nusantara Tech"}. {t.allRights}
+              &copy; {currentYear} {profile.companyName || "PT AL Karim Jaya Abadi"}. {t.allRights}
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-500">
               <Link href="/" className="hover:text-slate-300 transition-colors">{t.home}</Link>
